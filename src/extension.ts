@@ -2205,11 +2205,19 @@ export class Ext extends Ecs.System<ExtEvent> {
     }
 
     toggle_tiling() {
+        const focused = this.focus_window();
         if (this.settings.tile_by_default()) {
             this.auto_tile_off();
         } else {
             this.auto_tile_on();
         }
+        // Refocus after tiling toggle (focus can be lost on GNOME 50)
+        this.schedule_idle(() => {
+            if (focused && !display.get_focus_window()) {
+                this.activate_window(focused);
+            }
+            return false;
+        });
     }
 
     auto_tile_off() {
