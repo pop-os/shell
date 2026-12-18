@@ -2487,9 +2487,13 @@ export class Ext extends Ecs.System<ExtEvent> {
                         }
 
                         if (!migration) {
+                            // `changes` misses monitors that were removed while the screen was locked
+                            const removed = !displays.has(f.monitor)
+                            if (removed) f.monitor = primary_display
+
                             const display = displays.get(f.monitor)
                             if (display) {
-                                migration = [f, f.monitor, display.ws, false]
+                                migration = [f, f.monitor, display.ws, removed]
                             }
                         }
 
